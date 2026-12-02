@@ -1,0 +1,48 @@
+CONFIGURAR BREVO DESDE LA PROPIA WEB
+=====================================
+
+El proyecto viene con estos campos ya preparados:
+- Servidor: smtp-relay.brevo.com
+- Puerto: 587
+- Seguridad: STARTTLS
+- Usuario SMTP: c1f782001@smtp-brevo.com
+- Remitente: no-reply@elenadebueno.online
+- Nombre visible: U.E. Elena de Bueno
+
+LA CLAVE SMTP NO SE INCLUYE EN ESTE ZIP.
+Motivo: el proyecto se sube a GitHub y cualquier clave incluida en HTML,
+JavaScript, archivos de configuración o migraciones quedaría expuesta a quien
+pueda leer el repositorio o descargar el ZIP. No es una limitación para ayudarte:
+es para evitar publicar una credencial activa.
+
+Pasos:
+1. Despliega este proyecto completo en la aplicación correcta de Clever Cloud.
+2. Inicia sesión en la web con el usuario director.
+3. Abre https://TU-DOMINIO/diagnostico-correo.html
+4. Comprueba que usuario y remitente aparezcan precargados.
+5. Pega la clave SMTP en el campo "Clave SMTP de Brevo".
+6. Pulsa "Guardar configuración".
+7. Pulsa "Probar conexión con Brevo".
+8. Si la autenticación resulta correcta, pulsa "Enviar correo de prueba".
+   El mensaje se envía al correo guardado en el perfil del director.
+9. Comprueba la bandeja de entrada y spam.
+
+La clave se cifra en el backend y se guarda en la tabla existente
+configuracion_sistema de MySQL. La página nunca vuelve a recibir la clave
+guardada. Los correos de registro, verificación, cambio de correo y recuperación
+usan el mismo servicio SMTP configurado.
+
+No se necesita crear una tabla ni añadir variables EMAIL_* / SMTP_* en
+Clever Cloud. La aplicación sí necesita su conexión MySQL normal para guardar
+la configuración.
+
+Importante:
+- La clave SMTP compartida en el chat debe considerarse expuesta. Genera una
+  clave SMTP nueva en Brevo antes de producción.
+- El remitente no-reply@elenadebueno.online aparece verificado en la captura.
+  La advertencia DKIM de Brevo puede afectar la entregabilidad, pero no explica
+  la ausencia de variables SMTP.
+- El éxito de "Probar conexión" comprueba la conexión y autenticación SMTP.
+  "Enviar correo de prueba" comprueba además la aceptación de un mensaje.
+- No se puede prometer entrega absoluta: Brevo, la reputación del dominio,
+  DKIM/DMARC, límites de cuenta y filtros del destinatario también influyen.

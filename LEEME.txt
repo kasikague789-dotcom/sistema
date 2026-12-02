@@ -1,0 +1,74 @@
+SISTEMA DE ASISTENCIA - U.E. INSTITUTO ELENA DE BUENO
+=====================================================
+
+REQUISITOS
+----------
+1. Node.js 18 o más nuevo (LTS): https://nodejs.org
+2. MySQL o MariaDB. XAMPP es una opción para usar MySQL localmente:
+   https://www.apachefriends.org
+3. Conexión a Internet la primera vez para instalar las dependencias con npm.
+
+CÓMO PONERLO A FUNCIONAR EN UNA PC
+----------------------------------
+1. Descomprima el proyecto.
+2. En una consola, dentro de la carpeta del proyecto, ejecute:
+       npm ci
+3. Copie .env.example y guarde la copia con el nombre .env.
+   En .env configure la conexión a su MySQL local (host, usuario, contraseña,
+   nombre de base y puerto). No suba .env a GitHub.
+4. Encienda MySQL desde XAMPP o desde el servicio que utilice.
+5. Si es una instalación NUEVA y vacía, importe:
+       base_de_datos\sistema_asistencia.sql
+   El SQL crea la base sistema_asistencia y contiene instrucciones DROP TABLE.
+   No lo importe sobre una base que ya tenga datos que desea conservar.
+6. Ejecute iniciar.bat o, desde la consola:
+       npm start
+7. Abra http://localhost:3000/login.html.
+
+Apache no es necesario para servir esta aplicación: Node.js/Express sirve las páginas.
+phpMyAdmin puede utilizarse como herramienta para administrar MySQL.
+
+BASE DE DATOS YA EXISTENTE / CLEVER CLOUD
+-----------------------------------------
+Si el sistema ya está conectado a una base con usuarios y asistencias reales:
+- NO importe base_de_datos\sistema_asistencia.sql.
+- NO ejecute reiniciar_bd.js --confirmar ni limpiar_bd.js.
+- Publique el código nuevo y deje que el servidor aplique las migraciones aditivas
+  al arrancar. Las tablas y columnas que faltan se crean sin borrar los registros existentes.
+- Mantenga las variables MYSQL_ADDON_HOST, MYSQL_ADDON_USER, MYSQL_ADDON_PASSWORD,
+  MYSQL_ADDON_DB y MYSQL_ADDON_PORT configuradas en Clever Cloud.
+- Configure SESSION_SECRET con un valor largo, aleatorio y privado. La configuración SMTP
+  se guarda desde /diagnostico-correo.html; no necesita variables EMAIL_* ni SMTP_* en Clever Cloud.
+- Haga un respaldo de la base antes de publicar cualquier actualización.
+
+El QR del estudiante es permanente entre periodos. El sistema reutiliza el registro
+activo de carnets; no requiere importar un SQL adicional. El profesor lo escanea desde
+Pasar lista y el registro se guarda en la asistencia de la clase correspondiente.
+
+CUENTAS DE PRUEBA
+-----------------
+Las credenciales de ejemplo, si existen en la base inicial, son solo para desarrollo.
+Cambie la contraseña del director y las claves de seguridad antes de utilizar el sistema
+con datos reales. No publique credenciales personales ni archivos .env.
+
+COMANDOS ÚTILES
+---------------
+  npm ci                         Instala dependencias definidas por package-lock.json.
+  npm start                      Inicia el servidor.
+  node crear_admin.js            Crea o repara el usuario administrador.
+  node cambiar_clave.js <correo> <clave>
+  node arreglar_horarios.js      Revisa inconsistencias de horarios.
+  node deshacer_cierre.js        Deshace el último cierre (requiere confirmación).
+  node recuperar_acceso.js       Herramienta de recuperación de acceso.
+
+Los cambios del sistema están documentados en CAMBIOS.md. La configuración de despliegue
+y actualización de la base de datos está en PASOS_PARA_SUBIR.txt y
+ACTUALIZAR_BASE_DE_DATOS.txt.
+
+
+ACTUALIZACIÓN DE INTERFAZ (28/11/2026)
+------------------------------------
+- En Gestión de Usuarios, la lista se carga automáticamente al desplazarse hacia abajo; ya no hay botones de paginación.
+- La tabla, filtros y tarjetas de resumen se adaptan a pantallas móviles.
+- Las exportaciones Excel usan una plantilla institucional con escudo, títulos y formato consistente.
+- Esta actualización no requiere cambios adicionales en la base de datos.

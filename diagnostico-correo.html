@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuración y diagnóstico de correo · Instituto Elena de Bueno</title>
+  <style>
+    :root{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#172033;background:#f3f6fb}
+    *{box-sizing:border-box}body{margin:0;padding:28px 16px}.wrap{max-width:900px;margin:auto}
+    .card{background:#fff;border:1px solid #dfe6f0;border-radius:16px;padding:24px;box-shadow:0 12px 32px #15233b0d;margin-bottom:18px}
+    h1{font-size:clamp(22px,4vw,30px);margin:0 0 8px}h2{font-size:20px;margin:6px 0 12px}p{line-height:1.55;color:#536176}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:6px}
+    label{font-size:13px;font-weight:700;color:#34445a}input,select{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px 12px;font:inherit;color:#172033;background:white}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 8px}button{border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;background:#1769aa;color:#fff}
+    button.secondary{background:#e8eef6;color:#24364d}button:disabled{opacity:.55;cursor:wait}
+    .status{padding:14px 16px;border-radius:10px;font-weight:650;margin:16px 0;background:#eef2f7;color:#314158}
+    .status.ok{background:#e8f7ef;color:#11643b}.status.bad{background:#fff0ee;color:#a52c22}.status.warn{background:#fff7e6;color:#805600}
+    pre{background:#101827;color:#dce7f5;padding:16px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;min-height:110px}
+    .hint{font-size:14px;background:#f5f8fc;padding:14px;border-radius:10px}.muted{font-size:13px;color:#77849a}
+    code{background:#eef2f6;padding:2px 5px;border-radius:5px;color:#26364b}.wide{grid-column:1/-1}
+    @media(max-width:620px){.grid{grid-template-columns:1fr}.card{padding:18px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <section class="card">
+    <h1>Configuración de correo Brevo</h1>
+    <p>Configura el SMTP desde esta misma aplicación. Solo el director puede guardar estos datos. La contraseña se envía al servidor por HTTPS, se cifra antes de guardarse en MySQL y nunca se devuelve a esta página.</p>
+    <div id="status" class="status">Comprobando sesión…</div>
+    <form id="configForm" autocomplete="off">
+      <div class="grid">
+        <div class="field">
+          <label for="host">Servidor SMTP</label>
+          <input id="host" name="host" value="smtp-relay.brevo.com" required maxlength="255" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="port">Puerto</label>
+          <input id="port" name="port" type="number" min="1" max="65535" value="587" required>
+        </div>
+        <div class="field">
+          <label for="secure">Seguridad de conexión</label>
+          <select id="secure" name="secure"><option value="false">STARTTLS (puerto 587)</option><option value="true">TLS implícito (puerto 465)</option></select>
+        </div>
+        <div class="field">
+          <label for="user">Usuario SMTP de Brevo</label>
+          <input id="user" name="user" type="text" required maxlength="255" autocomplete="off" value="c1f782001@smtp-brevo.com" placeholder="Usuario SMTP de Brevo">
+        </div>
+        <div class="field">
+          <label for="pass">Clave SMTP de Brevo</label>
+          <input id="pass" name="pass" type="password" minlength="8" autocomplete="new-password" placeholder="Introduce la clave SMTP nueva">
+          <span class="muted" id="passHint">Obligatoria la primera vez. Después puedes dejarla vacía para conservar la guardada.</span>
+        </div>
+        <div class="field">
+          <label for="from">Remitente verificado en Brevo</label>
+          <input id="from" name="from" type="email" required maxlength="320" autocomplete="off" value="no-reply@elenadebueno.online" placeholder="correo institucional verificado">
+        </div>
+      </div>
+      <div class="actions">
+        <button id="save" type="submit">Guardar configuración</button>
+      </div>
+    </form>
+    <div class="hint"><strong>Importante:</strong> los datos quedan guardados en la base de datos de este sistema; no hace falta definir EMAIL_* ni SMTP_* en las variables de Clever Cloud. Usa una clave SMTP regenerada en Brevo y un remitente que ya esté verificado en Brevo.</div>
+  </section>
+
+  <section class="card">
+    <h2>Pruebas de funcionamiento</h2>
+    <p>Primero se prueba la conexión y autenticación con Brevo. Después puedes enviar un mensaje real al correo registrado en el perfil del director.</p>
+    <div class="actions">
+      <button id="diagnose" type="button">Probar conexión con Brevo</button>
+      <button id="send" class="secondary" type="button" disabled>Enviar correo de prueba</button>
+    </div>
+    <div class="hint">La prueba de conexión no envía mensajes. El botón de envío sí manda un correo real al email del director.</div>
+    <h2>Resultado técnico</h2>
+    <pre id="result">Esperando configuración…</pre>
+    <p class="muted">Esta página no muestra la clave SMTP. Las operaciones de lectura, escritura y prueba están protegidas para el rol director.</p>
+  </section>
+</main>
+<script>
+(function(){
+  const statusEl=document.getElementById('status');
+  const resultEl=document.getElementById('result');
+  const form=document.getElementById('configForm');
+  const saveBtn=document.getElementById('save');
+  const diagnoseBtn=document.getElementById('diagnose');
+  const sendBtn=document.getElementById('send');
+  const passInput=document.getElementById('pass');
+  let token='';
+  try{
+    const user=JSON.parse(localStorage.getItem('usuario')||sessionStorage.getItem('usuario')||'null');
+    if(user&&user.rol==='director'&&user.token) token=user.token;
+  }catch(_){ }
+  function showStatus(text,type){statusEl.textContent=text;statusEl.className='status '+(type||'');}
+  async function call(url,method,body){
+    const headers={'Authorization':'Bearer '+token,'Accept':'application/json'};
+    if(body!==undefined)headers['Content-Type']='application/json';
+    const response=await fetch(url,{method:method||'GET',headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
+    const text=await response.text();
+    let data;
+    try{data=JSON.parse(text);}catch(_){throw new Error('El servidor no devolvió JSON (HTTP '+response.status+'). Inicio de respuesta: '+text.slice(0,350));}
+    return {ok:response.ok,status:response.status,data};
+  }
+  async function cargarConfiguracion(){
+    if(!token){showStatus('No se encontró una sesión de director. Inicia sesión como director en la web y vuelve a abrir esta página.','bad');return false;}
+    try{
+      const r=await call('/api/auth/correo/configuracion','GET');
+      if(!r.ok)throw new Error(r.data.mensaje||'No se pudo leer la configuración.');
+      const c=r.data.configuracion||{};
+      document.getElementById('host').value=c.host||'smtp-relay.brevo.com';
+      document.getElementById('port').value=c.port||587;
+      document.getElementById('secure').value=String(!!c.secure);
+      document.getElementById('user').value=c.user||'c1f782001@smtp-brevo.com';
+      document.getElementById('from').value=c.from||'no-reply@elenadebueno.online';
+      document.getElementById('pass').value='';
+      if(c.claveGuardada){passInput.required=false;document.getElementById('passHint').textContent='Ya hay una clave guardada. Déjalo vacío para conservarla o escribe una clave SMTP nueva para reemplazarla.';}
+      else{passInput.required=true;document.getElementById('passHint').textContent='Todavía no hay una clave guardada. Debes introducir la clave SMTP nueva de Brevo.';}
+      const estado=r.data.estadoCorreo||{};
+      showStatus(estado.configurado?'Configuración SMTP encontrada en la base de datos de la aplicación.':'Completa los datos de Brevo y pulsa Guardar configuración.','warn');
+      return true;
+    }catch(e){showStatus('No se pudo leer la configuración: '+(e.message||e),'bad');resultEl.textContent=e.message||String(e);return false;}
+  }
+  async function guardar(e){
+    e.preventDefault();
+    if(!token)return;
+    saveBtn.disabled=true;showStatus('Guardando la configuración en la base de datos…','');
+    const datos={
+      host:document.getElementById('host').value.trim(),
+      port:Number(document.getElementById('port').value),
+      secure:document.getElementById('secure').value==='true',
+      user:document.getElementById('user').value.trim(),
+      from:document.getElementById('from').value.trim()
+    };
+    if(passInput.value)datos.pass=passInput.value;
+    try{
+      const r=await call('/api/auth/correo/configuracion','PUT',datos);
+      resultEl.textContent=JSON.stringify(r.data,null,2);
+      if(!r.ok)throw new Error(r.data.mensaje||'No se pudo guardar.');
+      passInput.value='';passInput.required=false;
+      document.getElementById('passHint').textContent='Clave guardada. Déjalo vacío para conservarla o escribe otra para reemplazarla.';
+      showStatus('Configuración guardada correctamente en el sistema. Ahora prueba la conexión.','ok');
+      await cargarConfiguracion();
+    }catch(err){showStatus(err.message||String(err),'bad');}
+    finally{saveBtn.disabled=false;}
+  }
+  async function diagnose(){
+    if(!token){showStatus('Inicia sesión como director.','bad');return;}
+    diagnoseBtn.disabled=true;sendBtn.disabled=true;showStatus('Probando conexión y autenticación con Brevo…','');
+    try{
+      const r=await call('/api/auth/correo/diagnostico','GET');
+      resultEl.textContent=JSON.stringify(r.data,null,2);
+      if(r.ok&&r.data.estado==='exitoso'){
+        showStatus('Correcto: el servidor autenticó con Brevo. El envío real aún no se ha probado.','ok');sendBtn.disabled=false;
+      }else if(r.data.fase==='configuracion_en_pagina'){
+        showStatus('Falta guardar la configuración SMTP en esta página.','warn');
+      }else{showStatus('La configuración está guardada, pero falló la conexión, TLS o autenticación. Revisa el detalle técnico.','bad');}
+    }catch(e){resultEl.textContent=String(e&&e.message||e);showStatus('No se pudo completar el diagnóstico.','bad');}
+    finally{diagnoseBtn.disabled=false;}
+  }
+  async function sendTest(){
+    if(!token)return;
+    sendBtn.disabled=true;showStatus('Enviando correo de prueba al email del director…','');
+    try{
+      const r=await call('/api/auth/correo/probar-envio','POST',{});
+      resultEl.textContent=JSON.stringify(r.data,null,2);
+      if(r.ok)showStatus('Brevo aceptó el mensaje de prueba. Revisa bandeja de entrada y spam.','ok');
+      else showStatus('Falló el envío real. Revisa el error técnico de abajo.','bad');
+    }catch(e){resultEl.textContent=String(e&&e.message||e);showStatus('No se pudo completar el envío de prueba.','bad');}
+    finally{sendBtn.disabled=false;}
+  }
+  form.addEventListener('submit',guardar);
+  diagnoseBtn.addEventListener('click',diagnose);sendBtn.addEventListener('click',sendTest);
+  (async()=>{if(await cargarConfiguracion())await diagnose();})();
+})();
+</script>
+</body>
+</html>

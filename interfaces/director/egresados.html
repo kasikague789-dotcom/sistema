@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <script src="../../js/sesion.js"></script>
+    <script src="../../js/dialogo.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Egresados - Director</title>
+    <link rel="icon" type="image/png" href="../../css/elena.png">
+    <link rel="stylesheet" href="../../css/estilo.css">
+    <link href="../../css/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/responsive.css">
+    <style>
+        .panel-eg { background: var(--bg-card); padding: 22px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); margin-bottom: 22px; }
+        h2.tit-eg { font-size: 18px; margin: 0 0 6px; color: var(--text-primary); }
+        .nota-eg { font-size: 14px; color: var(--text-secondary); margin: 6px 0 12px; line-height: 1.5; }
+        .tarjetas-eg { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 14px 0 4px; }
+        .tarjeta-eg { border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; background: var(--bg-input); }
+        .tarjeta-eg .n { font-size: 24px; font-weight: 700; color: var(--text-primary); }
+        .tarjeta-eg .t { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+        .tabla-eg { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .tabla-eg th { text-align: left; padding: 10px; border-bottom: 2px solid var(--border-color); color: var(--text-secondary); font-size: 12px; text-transform: uppercase; }
+        .tabla-eg td { padding: 9px 10px; border-bottom: 1px solid var(--border-color); color: var(--text-primary); }
+        .tabla-eg td.num, .tabla-eg th.num { text-align: right; font-variant-numeric: tabular-nums; }
+        .grupo-eg td { background: var(--bg-input); font-weight: 700; }
+        .etq { display: inline-block; padding: 2px 9px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .etq.guardado { background: #e8f4ec; color: #1d6b3a; }
+        .etq.listo { background: #fff4e5; color: #8a4b00; }
+        .etq.limpio { background: #eef0f4; color: #4a5263; }
+        .pasos-eg { display: grid; gap: 14px; }
+        .paso-eg { border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; }
+        .paso-eg h3 { margin: 0 0 6px; font-size: 15px; color: var(--text-primary); }
+        .campos-eg { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+        .campos-eg .campo { display: flex; flex-direction: column; gap: 6px; flex: 1 1 200px; }
+        .campos-eg label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+        .campos-eg input { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-primary); font-size: 15px; }
+        .btn-eg { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+        .vacio-eg { padding: 26px 10px; text-align: center; color: var(--text-secondary); }
+        .dlg-texto { white-space: pre-line; }
+        .tabla-eg button.ver-resumen { background: transparent !important; border: 1px solid var(--border-color) !important; color: var(--text-primary) !important;
+            box-shadow: none !important; cursor: pointer; font-size: 12px; font-weight: 600; padding: 3px 10px !important; border-radius: 12px; min-height: 0; margin-left: 4px; }
+        .tabla-eg button.ver-resumen:hover { border-color: var(--border-focus) !important; }
+        .tabla-eg th, .tabla-eg td { white-space: nowrap; position: static !important; }
+        .tabla-eg td.egreso { white-space: normal; min-width: 220px; }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <nav class="sidebar">
+            <div class="logo">
+                <img src="../../css/escudo_elena.png" alt="" class="logo-escudo">
+                <span class="logo-texto"><strong>U.E. Instituto</strong><span>Elena de Bueno</span></span>
+            </div>
+            <ul class="menu">
+                <li><a href="index.html"><i class='bx bxs-dashboard'></i> Dashboard</a></li>
+                <li><a href="usuarios.html"><i class='bx bx-group'></i> Usuarios</a></li>
+                <li><a href="gestionar_secciones.html"><i class='bx bx-layer'></i> Gestionar Secciones</a></li>
+                <li><a href="asignar_seccion.html"><i class='bx bxs-graduation'></i> Asignar Estudiante</a></li>
+                <li><a href="asignar_profesor.html"><i class='bx bx-chalkboard'></i> Asignar Profesores</a></li>
+                <li><a href="horarios.html"><i class='bx bx-time-five'></i> Horarios</a></li>
+                <li><a href="asistencia.html"><i class='bx bx-check-shield'></i> Asistencia</a></li>
+                <li><a href="reportes.html"><i class='bx bx-bar-chart-alt-2'></i> Reportes</a></li>
+                <li><a href="justificaciones.html"><i class='bx bx-file'></i> Justificaciones</a></li>
+                <li><a href="calendario.html"><i class='bx bx-calendar'></i> Calendario</a></li>
+                <li><a href="carnets.html"><i class='bx bx-qr'></i> Carnets QR</a></li>
+                <li><a href="cierre_periodo.html"><i class='bx bx-transfer'></i> Cierre de periodo</a></li>
+                <li><a href="egresados.html" class="active"><i class='bx bx-award'></i> Egresados</a></li>
+                <li><a href="configuracion.html"><i class='bx bx-cog'></i> Configuración</a></li>
+                <li style="margin-top: 20px;"><a href="#" onclick="cerrarSesion()" class="logout"><i class='bx bx-log-out'></i> Cerrar Sesión</a></li>
+            </ul>
+        </nav>
+
+        <main class="content">
+            <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:35px; padding:18px 25px; background:var(--bg-card); border-radius:var(--radio-card); box-shadow:var(--shadow-sm); border:1px solid var(--border-color);">
+                <div class="header-info" style="display: flex; align-items: center; gap: 12px;">
+                    <img src="../../css/logo_elena_192.png" alt="Logo Institucional" style="width: 45px; height: 45px; object-fit: contain; border-radius: 8px;">
+                    <div>
+                        <h1 style="margin: 0; font-size: 24px; font-weight: 700; color: var(--text-primary);">Egresados</h1>
+                        <p style="margin: 4px 0 0 0; font-size: 14px; color: var(--text-secondary);">Estudiantes que terminaron en la escuela y su historial</p>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:15px; flex-wrap:wrap;">
+                    <div class="header-date" id="live-clock" style="font-weight:600; color:var(--text-secondary);">--/--/---- --:--</div>
+                    <div class="toggle-dark" onclick="toggleDarkMode()" title="Cambiar modo claro/oscuro">
+                        <span class="label-icon"><i class='bx bx-moon'></i></span>
+                        <div class="switch"></div>
+                        <span class="label-icon"><i class='bx bx-sun'></i></span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="panel-eg">
+                <h2 class="tit-eg">¿Qué pasa con los egresados?</h2>
+                <p class="nota-eg">Cuando en el <a href="cierre_periodo.html">cierre de periodo</a> un estudiante <strong>egresa</strong>, su cuenta queda inactiva
+                    (ya no puede entrar) pero <strong>no se borra nada</strong>: su asistencia, justificaciones y datos se conservan.
+                    Pasados <strong id="txt-anios">2</strong> año(s) desde que egresó, aquí se puede <strong>limpiar</strong> su historial detallado para que la base de datos no crezca sin fin.
+                    Al limpiar se guarda un <strong>resumen por año</strong> (presentes, tarde, ausencias) junto con su nombre, cédula y fecha de egreso. Nunca se borra solo.
+                    El tiempo se cambia en <a href="configuracion.html">Configuración</a>.</p>
+                <div class="tarjetas-eg" id="tarjetas-eg"></div>
+            </div>
+
+            <div class="panel-eg" id="panel-limpiar" hidden>
+                <h2 class="tit-eg">Limpiar egresados antiguos</h2>
+                <p class="nota-eg" id="txt-limpiar"></p>
+                <div class="pasos-eg">
+                    <div class="paso-eg">
+                        <h3>1. Descargue el respaldo</h3>
+                        <p class="nota-eg">Un Excel con el resumen por año, cada día de asistencia y las justificaciones de estos estudiantes. Guárdelo en una memoria o en el correo de la escuela.</p>
+                        <button type="button" class="btn btn-secondary btn-eg" id="btn-respaldo"><i class='bx bx-spreadsheet'></i> Descargar respaldo (Excel)</button>
+                    </div>
+                    <div class="paso-eg">
+                        <h3>2. Confirme</h3>
+                        <form id="form-limpiar" class="campos-eg" autocomplete="off">
+                            <div class="campo"><label for="l-pass">Su contraseña</label><input type="password" id="l-pass" autocomplete="current-password"></div>
+                            <div class="campo"><label for="l-clave">Clave de seguridad</label><input type="password" id="l-clave" autocomplete="off"></div>
+                            <div class="campo"><label for="l-palabra">Escriba LIMPIAR</label><input type="text" id="l-palabra" autocomplete="off"></div>
+                            <button type="submit" class="btn btn-danger btn-eg" id="btn-limpiar" disabled title="Primero descargue el respaldo"><i class='bx bx-trash'></i> Limpiar historial</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-eg" style="overflow-x:auto;">
+                <h2 class="tit-eg">Lista de egresados</h2>
+                <div id="lista-eg" aria-live="polite"><p class="vacio-eg">Cargando…</p></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../js/script.js"></script>
+    <script src="../../js/exportar.js"></script>
+    <script src="../../js/egresados.js"></script>
+</body>
+</html>

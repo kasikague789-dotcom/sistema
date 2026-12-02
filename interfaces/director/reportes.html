@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <script src="../../js/sesion.js"></script>
+    <script src="../../js/dialogo.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes - Director</title>
+    <link rel="icon" type="image/png" href="../../css/elena.png">
+    <link rel="stylesheet" href="../../css/estilo.css">
+    <link href="../../css/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/responsive.css">
+    <style>
+        .panel-rep { background: var(--bg-card); padding: 22px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); margin-bottom: 22px; }
+        .barra-rep { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+        .barra-rep .campo { display: flex; flex-direction: column; gap: 6px; min-width: 160px; flex: 1 1 170px; }
+        .barra-rep .campo.ancho { flex: 2 1 240px; }
+        .barra-rep label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+        .barra-rep select, .barra-rep input { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-primary); font-size: 15px; }
+        .barra-rep .btn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+        .atajos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .atajos button { border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-primary); border-radius: 20px; padding: 6px 14px; cursor: pointer; font-size: 13px; }
+        .atajos button:hover { border-color: var(--border-focus); }
+        .tarjetas-rep { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 18px 0 4px; }
+        .tarjeta-rep { border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; background: var(--bg-input); }
+        .tarjeta-rep .n { font-size: 24px; font-weight: 700; color: var(--text-primary); }
+        .tarjeta-rep .t { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+        .tabla-rep { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .tabla-rep th { text-align: left; padding: 10px; border-bottom: 2px solid var(--border-color); color: var(--text-secondary); font-size: 12px; text-transform: uppercase; }
+        .tabla-rep td { padding: 9px 10px; border-bottom: 1px solid var(--border-color); color: var(--text-primary); }
+        .tabla-rep td.num, .tabla-rep th.num { text-align: right; font-variant-numeric: tabular-nums; }
+        .bajo { color: #d70015; font-weight: 700; }
+        .nota-rep { font-size: 13px; color: var(--text-secondary); margin: 8px 0 12px; }
+        h2.tit-rep { font-size: 18px; margin: 0 0 6px; color: var(--text-primary); }
+        .vacio-rep { padding: 30px 10px; text-align: center; color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <nav class="sidebar">
+            <div class="logo">
+                <img src="../../css/escudo_elena.png" alt="" class="logo-escudo">
+                <span class="logo-texto"><strong>U.E. Instituto</strong><span>Elena de Bueno</span></span>
+            </div>
+            <ul class="menu">
+                <li><a href="index.html"><i class='bx bxs-dashboard'></i> Dashboard</a></li>
+                <li><a href="usuarios.html"><i class='bx bx-group'></i> Usuarios</a></li>
+                <li><a href="gestionar_secciones.html"><i class='bx bx-layer'></i> Gestionar Secciones</a></li>
+                <li><a href="asignar_seccion.html"><i class='bx bxs-graduation'></i> Asignar Estudiante</a></li>
+                <li><a href="asignar_profesor.html"><i class='bx bx-chalkboard'></i> Asignar Profesores</a></li>
+                <li><a href="horarios.html"><i class='bx bx-time-five'></i> Horarios</a></li>
+                <li><a href="asistencia.html"><i class='bx bx-check-shield'></i> Asistencia</a></li>
+                <li><a href="reportes.html" class="active"><i class='bx bx-bar-chart-alt-2'></i> Reportes</a></li>
+                <li><a href="justificaciones.html"><i class='bx bx-file'></i> Justificaciones</a></li>
+                <li><a href="calendario.html"><i class='bx bx-calendar'></i> Calendario</a></li>
+                <li><a href="carnets.html"><i class='bx bx-qr'></i> Carnets QR</a></li>
+                <li><a href="cierre_periodo.html"><i class='bx bx-transfer'></i> Cierre de periodo</a></li>
+                <li><a href="egresados.html"><i class='bx bx-award'></i> Egresados</a></li>
+                <li><a href="configuracion.html"><i class='bx bx-cog'></i> Configuración</a></li>
+                <li style="margin-top: 20px;"><a href="#" onclick="cerrarSesion()" class="logout"><i class='bx bx-log-out'></i> Cerrar Sesión</a></li>
+            </ul>
+        </nav>
+
+        <main class="content">
+            <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:35px; padding:18px 25px; background:var(--bg-card); border-radius:var(--radio-card); box-shadow:var(--shadow-sm); border:1px solid var(--border-color);">
+                <div class="header-info" style="display: flex; align-items: center; gap: 12px;">
+                    <img src="../../css/logo_elena_192.png" alt="Logo Institucional" style="width: 45px; height: 45px; object-fit: contain; border-radius: 8px;">
+                    <div>
+                        <h1 style="margin: 0; font-size: 24px; font-weight: 700; color: var(--text-primary);">Reportes</h1>
+                        <p style="margin: 4px 0 0 0; font-size: 14px; color: var(--text-secondary);">Asistencia de la escuela por sección y por estudiante</p>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:15px; flex-wrap:wrap;">
+                    <div class="header-date" id="live-clock" style="font-weight:600; color:var(--text-secondary);">--/--/---- --:--</div>
+                    <div class="toggle-dark" onclick="toggleDarkMode()" title="Cambiar modo claro/oscuro">
+                        <span class="label-icon"><i class='bx bx-moon'></i></span>
+                        <div class="switch"></div>
+                        <span class="label-icon"><i class='bx bx-sun'></i></span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="panel-rep">
+                <form id="form-rep" class="barra-rep" onsubmit="return false;">
+                    <div class="campo">
+                        <label for="rep-desde"><i class='bx bx-calendar'></i> Desde</label>
+                        <input type="date" id="rep-desde">
+                    </div>
+                    <div class="campo">
+                        <label for="rep-hasta"><i class='bx bx-calendar'></i> Hasta</label>
+                        <input type="date" id="rep-hasta">
+                    </div>
+                    <div class="campo ancho">
+                        <label for="rep-seccion"><i class='bx bx-layer'></i> Sección</label>
+                        <select id="rep-seccion"><option value="">Todas las secciones</option></select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="btn-ver"><i class='bx bx-search'></i> Ver reporte</button>
+                    <button type="button" class="btn btn-secondary" id="btn-pdf" disabled><i class='bx bxs-file-pdf'></i> PDF</button>
+                    <button type="button" class="btn btn-secondary" id="btn-excel" disabled><i class='bx bx-spreadsheet'></i> Excel</button>
+                </form>
+                <div class="atajos" aria-label="Rangos rápidos">
+                    <button type="button" data-rango="periodo">Todo el periodo</button>
+                    <button type="button" data-rango="mes">Este mes</button>
+                    <button type="button" data-rango="mes-anterior">Mes anterior</button>
+                    <button type="button" data-rango="semana">Esta semana</button>
+                </div>
+            </div>
+
+            <div id="resultado-rep" aria-live="polite">
+                <div class="panel-rep"><p class="vacio-rep">Elija las fechas y presione "Ver reporte".</p></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../js/script.js"></script>
+    <script src="../../js/exportar.js"></script>
+    <script src="../../js/reportes_director.js"></script>
+</body>
+</html>

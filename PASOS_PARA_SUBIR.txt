@@ -1,0 +1,62 @@
+PASOS PARA PUBLICAR ESTA VERSIÓN EN GITHUB Y CLEVER CLOUD
+Sistema de Asistencia - U.E. Instituto Elena de Bueno
+======================================================
+
+Esta actualización conserva las funciones adicionales de esta versión, incorpora el
+apartado "Mi Código QR" para estudiantes y mantiene el lector QR existente del profesor.
+El código QR es permanente entre periodos; no hay que generar uno nuevo al cerrar el año.
+La pantalla Horarios del director detecta choques, secciones sin horario, asignaciones sin
+horario, bloques sin asignación y asignaciones que apuntan a profesores/secciones inactivos.
+
+1. RESPALDAR LA BASE DE DATOS
+-----------------------------
+Antes de publicar, exporte la base MySQL de Clever Cloud desde phpMyAdmin (Exportar > Rápido > SQL).
+Guarde el respaldo fuera del repositorio.
+
+2. ACTUALIZAR LOS ARCHIVOS DEL PROYECTO
+---------------------------------------
+Descomprima el ZIP actualizado sobre la carpeta del repositorio conectado a GitHub y reemplace
+los archivos del proyecto. No borre el .env local que utiliza para desarrollo.
+El archivo .env no se incluye en el ZIP y debe permanecer fuera de GitHub.
+
+3. SUBIR A GITHUB
+-----------------
+Con GitHub Desktop: revise los cambios, escriba un mensaje de commit y pulse Commit > Push.
+En consola:
+    git add .
+    git commit -m "QR permanente y revisión de horarios"
+    git push
+Confirme que NO se estén subiendo: .env, node_modules, respaldos_bd, uploads,
+.session_secret ni certificados privados.
+
+4. CLEVER CLOUD
+---------------
+- Mantenga las variables MYSQL_ADDON_* de la base conectada.
+- Configure Brevo desde /diagnostico-correo.html después de iniciar sesión como director; no necesita variables EMAIL_* ni SMTP_* en Clever Cloud.
+- Configure SESSION_SECRET con una cadena aleatoria larga y privada.
+- No agregue HTTPS_PUERTO: Clever Cloud ya publica por HTTPS.
+- No cambie el nombre ni la conexión de la base que ya utiliza la aplicación.
+
+5. BASE DE DATOS: NO IMPORTAR EL SQL DE PRUEBA
+----------------------------------------------
+La aplicación actualiza su esquema al arrancar. El código QR permanente utiliza las tablas
+carnets y escaneos que ya incorpora esta versión; no necesita importar un SQL nuevo.
+Si la base existente está en la versión 2026-11, el servidor aplicará las migraciones pendientes
+2026-12 y 2026-13, agregando tablas/columnas. No debe borrar ni reemplazar los datos existentes.
+NO importe base_de_datos/sistema_asistencia.sql sobre la base de producción: ese archivo contiene
+DROP TABLE y reemplazaría tablas y registros.
+NO ejecute reiniciar_bd.js --confirmar ni limpiar_bd.js sobre la base de producción.
+
+6. COMPROBACIONES DESPUÉS DEL DESPLIEGUE
+----------------------------------------
+- En Logs, verifique que el servidor haya arrancado y que la base esté preparada.
+- Entre como estudiante y abra Inicio > Mi Código QR. Descargue o imprima el QR.
+- Entre como profesor, abra Pasar lista para una clase vigente y pruebe el escáner.
+  La cámara requiere permiso del navegador y un sitio HTTPS (o localhost).
+- En el panel director, abra Horarios y revise el cuadro de observaciones.
+  Corrija las asignaciones que digan "Pendiente de horario" y las demás advertencias.
+- Pruebe asistencia manual, justificaciones, calendario, reportes y cierre/deshacer solo en
+  un entorno de pruebas antes de ejecutar acciones administrativas en producción.
+
+No se puede validar físicamente la cámara ni una conexión real de Clever Cloud desde el ZIP.
+Realice esas dos comprobaciones en la URL desplegada, usando una cuenta de prueba.

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <script src="../../js/sesion.js"></script>
+    <script src="../../js/dialogo.js"></script>
+    <link href="../../css/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Código QR - Estudiante</title>
+    <link rel="icon" type="image/png" href="../../css/elena.png">
+    <link rel="stylesheet" href="../../css/estilo.css">
+    <link rel="stylesheet" href="../../css/responsive.css">
+    <style>
+        .qr-page { max-width: 920px; margin: 0 auto; }
+        .qr-card { display: grid; grid-template-columns: minmax(240px, 360px) 1fr; gap: 28px; align-items: center; padding: 28px; }
+        .qr-visual { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; }
+        #mi-qr-canvas { width: min(100%, 300px); height: auto; image-rendering: pixelated; }
+        .qr-code-text { font: 700 14px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .4px; color: #111827; text-align: center; overflow-wrap: anywhere; }
+        .qr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+        .qr-actions .btn { justify-content: center; }
+        .qr-note { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; border-radius: 12px; background: var(--bg-glass); color: var(--text-secondary); font-size: 13px; line-height: 1.55; margin-top: 18px; }
+        .qr-status { color: var(--text-secondary); font-size: 14px; }
+        @media (max-width: 700px) { .qr-card { grid-template-columns: 1fr; padding: 18px; } .qr-actions { flex-direction: column; } .qr-actions .btn { width: 100%; } }
+        @media print {
+            body * { visibility: hidden !important; }
+            #print-qr, #print-qr * { visibility: visible !important; }
+            #print-qr { position: absolute; inset: 0; width: 100%; padding: 24px; color: #111; background: #fff; }
+            .qr-visual { border: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <nav class="sidebar">
+            <div class="logo">
+                <img src="../../css/escudo_elena.png" alt="" class="logo-escudo">
+                <span class="logo-texto"><strong>U.E. Instituto</strong><span>Elena de Bueno</span></span>
+            </div>
+            <ul class="menu">
+                <li><a href="index.html"><i class='bx bxs-dashboard'></i> Inicio</a></li>
+                <li><a href="asistencia.html"><i class='bx bx-check-shield'></i> Mi Asistencia</a></li>
+                <li><a href="mi_qr.html" class="active"><i class='bx bx-qr'></i> Mi Código QR</a></li>
+                <li><a href="justificaciones.html"><i class='bx bx-file'></i> Justificaciones</a></li>
+                <li><a href="horarios.html"><i class='bx bx-time-five'></i> Mi Horario</a></li>
+                <li><a href="perfil.html"><i class='bx bx-cog'></i> Mi Perfil</a></li>
+                <li style="margin-top: 20px;"><a href="#" onclick="cerrarSesion()" class="logout"><i class='bx bx-log-out'></i> Cerrar Sesión</a></li>
+            </ul>
+        </nav>
+
+        <main class="content">
+            <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:28px; padding:18px 25px;">
+                <div class="header-info" style="display:flex; align-items:center; gap:12px;">
+                    <img src="../../css/logo_elena_192.png" alt="Logo Institucional" style="width:45px; height:45px; object-fit:contain; border-radius:8px;">
+                    <div>
+                        <h1 style="margin:0; font-size:24px; font-weight:700; color:var(--text-primary);">Mi Código QR</h1>
+                        <p style="color:var(--text-secondary); margin:4px 0 0; font-size:14px;">Tu carnet digital para registrar la asistencia</p>
+                    </div>
+                </div>
+            </header>
+
+            <section class="qr-page">
+                <div class="card qr-card">
+                    <div id="print-qr" class="qr-visual">
+                        <h2 style="margin:0; color:#142b55; font-size:16px; text-align:center;">U.E. INSTITUTO ELENA DE BUENO</h2>
+                        <strong id="mi-qr-nombre-print" style="color:#111827;text-align:center;font-size:15px;">Estudiante</strong>
+                        <small id="mi-qr-curso-print" style="color:#475569;text-align:center;">Sección</small>
+                        <canvas id="mi-qr-canvas" width="300" height="300" aria-label="Código QR personal"></canvas>
+                        <div id="mi-qr-codigo" class="qr-code-text">Cargando código...</div>
+                        <small style="color:#475569; text-align:center;">Carnet digital del estudiante</small>
+                    </div>
+                    <div>
+                        <h2 id="mi-qr-nombre" style="margin:0 0 8px; color:var(--text-primary); font-size:22px;">Cargando tus datos...</h2>
+                        <p id="mi-qr-curso" style="margin:0 0 18px; color:var(--text-secondary);">Consultando sección...</p>
+                        <p class="qr-status" id="mi-qr-periodo"></p>
+                        <div class="qr-actions">
+                            <button type="button" class="btn btn-primary" id="btn-descargar-qr" disabled><i class='bx bx-download'></i> Descargar QR</button>
+                            <button type="button" class="btn btn-secondary" id="btn-imprimir-qr" disabled><i class='bx bx-printer'></i> Imprimir carnet</button>
+                        </div>
+                        <div class="qr-note"><i class='bx bx-shield-check' style="font-size:20px; flex:0 0 auto;"></i><span>Este código es personal y permanente. No necesitas generar uno nuevo cada día ni al cambiar de año escolar. Guárdalo y muéstralo al profesor cuando pase la asistencia. No compartas la imagen del QR con otras personas.</span></div>
+                        <p id="mi-qr-error" class="qr-status" role="status" aria-live="polite" style="margin-top:14px;"></p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../../js/script.js"></script>
+    <script src="../../js/vendor/qrcode.js"></script>
+    <script src="../../js/carnet_qr.js"></script>
+    <script src="../../js/mi_qr.js"></script>
+</body>
+</html>

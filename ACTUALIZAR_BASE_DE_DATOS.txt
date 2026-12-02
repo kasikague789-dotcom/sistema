@@ -1,0 +1,44 @@
+ACTUALIZACIÓN DE LA BASE DE DATOS DE CLEVER CLOUD
+Sistema de Asistencia - U.E. Instituto Elena de Bueno
+====================================================
+
+PARA UNA BASE QUE YA TIENE USUARIOS Y ASISTENCIAS REALES:
+NO hay que importar ni reemplazar el archivo SQL. La aplicación aplica las migraciones
+pendientes al iniciar y conserva los registros existentes.
+
+PASOS
+-----
+1. Antes de publicar, abra phpMyAdmin de la base MySQL de Clever Cloud.
+2. Exporte la base (Exportar > Rápido > SQL) y guarde el respaldo en un lugar seguro.
+3. Publique los archivos nuevos del proyecto en GitHub.
+4. Clever Cloud desplegará la versión y el servidor ejecutará prepararBaseDeDatos().
+5. Revise Logs para confirmar que el servidor y la conexión MySQL iniciaron correctamente.
+
+MIGRACIONES INCLUIDAS
+--------------------
+Una base con versión 2026-11 recibe las migraciones 2026-12 (turnos, método de asistencia,
+carnets QR, fotos, escaneos y cierres de periodo), 2026-13 (clases no dadas y suplencias) y
+2026-14. Esta última desactiva, sin borrar, las asignaciones docentes del año actual que no
+tienen un bloque de horario coincidente. También se crean los índices y tablas auxiliares
+que falten. Las asignaciones desactivadas quedan conservadas en profesor_curso con activo=0.
+No se modifican los horarios programados ni el historial de asistencia.
+
+El QR permanente reutiliza el registro activo en carnets y actualiza su año académico al
+cambiar de periodo. No agrega una columna ni una tabla nueva para esta funcionalidad.
+
+ADVERTENCIA IMPORTANTE
+----------------------
+NO importe base_de_datos/sistema_asistencia.sql sobre una base existente de producción.
+Ese archivo se usa para instalaciones nuevas y contiene DROP TABLE IF EXISTS: puede borrar
+las tablas y los datos de la base destino.
+NO ejecute reiniciar_bd.js --confirmar ni limpiar_bd.js en producción.
+
+VARIABLES DE CLEVER CLOUD
+-------------------------
+Mantenga las variables MYSQL_ADDON_HOST, MYSQL_ADDON_USER, MYSQL_ADDON_PASSWORD,
+MYSQL_ADDON_DB y MYSQL_ADDON_PORT proporcionadas por el complemento MySQL.
+Configure el correo desde /diagnostico-correo.html. Mantenga SESSION_SECRET como secreto
+largo, aleatorio y privado. No suba .env ni secretos al repositorio.
+
+Si el servidor no arranca, revise primero las variables de conexión y el error exacto de Logs.
+No elimine ni vuelva a crear la base como primera medida.
