@@ -10,6 +10,93 @@
     <link rel="stylesheet" href="../../css/estilo.css">
     <link href="../../css/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../../css/responsive.css">
+    <style>
+        /* Ajuste visual para la lista de eventos y botones de acción */
+        #lista-eventos {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        #lista-eventos > div {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 8px 10px !important;
+            padding: 10px 12px !important;
+            border-radius: 10px !important;
+            border: 1px solid var(--border-color) !important;
+            box-sizing: border-box;
+        }
+
+        /* Contenedor de punto de color + texto del evento */
+        #lista-eventos > div > div:first-child {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+            flex: 1 1 155px !important;
+            min-width: 0 !important;
+        }
+
+        /* Evita que el punto de color se deforme */
+        #lista-eventos > div > div:first-child > span:first-child {
+            flex-shrink: 0 !important;
+        }
+
+        /* Evita que el título y la fecha se corten o monten debajo de los botones */
+        #lista-eventos > div > div:first-child > div,
+        #lista-eventos > div > div:first-child h4,
+        #lista-eventos > div > div:first-child strong,
+        #lista-eventos > div > div:first-child p,
+        #lista-eventos > div > div:first-child small,
+        #lista-eventos > div > div:first-child span:not(:first-child) {
+            min-width: 0 !important;
+            max-width: 100% !important;
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: unset !important;
+            word-break: break-word !important;
+            line-height: 1.35 !important;
+        }
+
+        /* Contenedor de botones Editar / Eliminar */
+        #lista-eventos > div > div:not(:first-child) {
+            display: flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            margin-left: auto !important;
+            flex-shrink: 0 !important;
+        }
+
+        /* Botones compactos en la lista lateral */
+        #lista-eventos button,
+        #lista-eventos .btn {
+            padding: 5px 10px !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            line-height: 1.2 !important;
+            border-radius: 6px !important;
+            min-width: unset !important;
+            width: auto !important;
+            height: auto !important;
+            margin: 0 !important;
+        }
+
+        /* Botones compactos dentro del modal del día */
+        #modalAccionesDia button,
+        #modalEventosDia button {
+            padding: 6px 12px !important;
+            font-size: 12.5px !important;
+            line-height: 1.2 !important;
+            border-radius: 6px !important;
+            width: auto !important;
+            height: auto !important;
+        }
+    </style>
 </head>
 <body>
     <div class="layout">
